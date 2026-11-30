@@ -75,6 +75,49 @@ works and shares the workload driver.
    restarts), node cpusets, config/PKI/manifest digest, TUN repairs, UE states at READY, and
    restarts during the run.
 
+## Per-fault pre / during / post windows (`phases.py`)
+
+`phases.py` applies the BSc phase method (`bonevboyan/5g-core-and-experiment-setup`,
+`experiments/lib/run_fault.sh`):
+
+- Every fault gets its own clean `tb run`, followed by a 60 s cool-down.
+- Each run is split into **pre** (600 s before injection), **during** (300 s from injection) and
+  **post** (300 s after removal).
+- Each window is exported separately.
+
+```bash
+# one clean run per recipe (+ optional baselines), then export each run's windows
+python3 phases.py batch --faults ../faults/E/*.yaml ../faults/D/*.yaml --prefix ph2 --baselines 3 \
+    --store <storage host> --gnbs 3 --ues-per-gnb 50 --seed 7
+# (re-)export a finished run
+python3 phases.py export ../runs/<id> --store <storage host> [--step 5]
+```
+
+How `batch` behaves:
+
+- It runs a copy of each recipe with `onset_s = pre`, `duration_s = fault` and `observe_s = post`.
+  The copies go to `--recipes`, default `~/f5g-phases/recipes`.
+- Pod kills keep `duration_s: 0`, so their `during` window is the 300 s after the kill.
+- The workload lasts pre + fault + post + 15 s.
+- Runs that are already exported are skipped (`--redo` re-runs them).
+- Run statuses go to `runs/<prefix>-batch.json`.
+
+Each run gets `runs/<id>/phases/timeline.json` (window bounds plus injected, removed and recovered
+times). It also gets these under `runs/<id>/phases/{pre,during,post}/`:
+
+- `metrics/*.csv`: every Prometheus series of the run at 5 s, plus `derived/` rates
+- `logs/{all,errors}.csv`
+- `events/k8s_events.csv` (only for windows with events)
+- `traces/{spans_flat.csv,summary.json}`
+- `ue/{procedures,kpi,population}.jsonl`
+- `summary.json`
+
+That is about 0.6 GB per run at 3 gNBs × 50 UEs, mostly metrics.
+
+`during` runs from injection to removal, so for faults with a removal step it is a little longer
+than 300 s: about 313–345 s, and up to ~400 s for storms and floods. `tb` waits for Chaos Mesh's
+`Applied` before it starts the fault timer, and storms and floods take longer to stop.
+
 ## Telemetry & join keys
 
 | modality | source | labels |

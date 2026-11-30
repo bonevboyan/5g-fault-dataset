@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: f5g
+    folder: f5g
+    type: file
+    allowUiUpdates: true
+    options: { path: /var/lib/grafana/dashboards }

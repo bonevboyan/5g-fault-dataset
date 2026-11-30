@@ -1,0 +1,1284 @@
+{
+ "uid": "f5g-nfs",
+ "title": "5G core: network functions per run",
+ "tags": [
+  "f5g"
+ ],
+ "schemaVersion": 39,
+ "version": 1,
+ "editable": true,
+ "refresh": "10s",
+ "time": {
+  "from": "now-1h",
+  "to": "now"
+ },
+ "description": "Click a run in the Runs table: it sets run_id and the time range.",
+ "templating": {
+  "list": [
+   {
+    "name": "run_id",
+    "label": "run_id",
+    "type": "query",
+    "datasource": {
+     "type": "prometheus",
+     "uid": "prom"
+    },
+    "query": {
+     "query": "query_result(max by (run_id) (max_over_time(timestamp(k8s_pod_phase{k8s_namespace_name=\"f5g\", run_id!~\".*[A-Z].*\"})[30d:1m])) * 1000)",
+     "refId": "run_id"
+    },
+    "definition": "query_result(max by (run_id) (max_over_time(timestamp(k8s_pod_phase{k8s_namespace_name=\"f5g\", run_id!~\".*[A-Z].*\"})[30d:1m])) * 1000)",
+    "regex": "/run_id=\"([^\"]+)\"/",
+    "refresh": 1,
+    "sort": 2,
+    "multi": false,
+    "includeAll": false
+   },
+   {
+    "name": "nf",
+    "label": "NF",
+    "type": "custom",
+    "multi": true,
+    "includeAll": true,
+    "allValue": "nrf|amf|ausf|udm|udr|pcf|nssf|smf|chf|upf|mongo|webui|ueransim",
+    "query": "nrf,amf,ausf,udm,udr,pcf,nssf,smf,chf,upf,mongo,webui,ueransim",
+    "current": {
+     "text": [
+      "All"
+     ],
+     "value": [
+      "$__all"
+     ]
+    },
+    "options": [
+     {
+      "text": "nrf",
+      "value": "nrf",
+      "selected": false
+     },
+     {
+      "text": "amf",
+      "value": "amf",
+      "selected": false
+     },
+     {
+      "text": "ausf",
+      "value": "ausf",
+      "selected": false
+     },
+     {
+      "text": "udm",
+      "value": "udm",
+      "selected": false
+     },
+     {
+      "text": "udr",
+      "value": "udr",
+      "selected": false
+     },
+     {
+      "text": "pcf",
+      "value": "pcf",
+      "selected": false
+     },
+     {
+      "text": "nssf",
+      "value": "nssf",
+      "selected": false
+     },
+     {
+      "text": "smf",
+      "value": "smf",
+      "selected": false
+     },
+     {
+      "text": "chf",
+      "value": "chf",
+      "selected": false
+     },
+     {
+      "text": "upf",
+      "value": "upf",
+      "selected": false
+     },
+     {
+      "text": "mongo",
+      "value": "mongo",
+      "selected": false
+     },
+     {
+      "text": "webui",
+      "value": "webui",
+      "selected": false
+     },
+     {
+      "text": "ueransim",
+      "value": "ueransim",
+      "selected": false
+     }
+    ]
+   },
+   {
+    "name": "run_from",
+    "type": "query",
+    "hide": 2,
+    "datasource": {
+     "type": "prometheus",
+     "uid": "prom"
+    },
+    "refresh": 1,
+    "query": {
+     "query": "query_result((min by (run_id) (min_over_time(timestamp(k8s_pod_phase{k8s_namespace_name=\"f5g\", run_id=\"$run_id\"})[30d:1m])) * 1000 - 30000) > (max by (run_id) (max_over_time(timestamp(k8s_pod_phase{k8s_namespace_name=\"f5g\", run_id=\"$run_id\"})[30d:1m])) * 1000 - 2400000) or (max by (run_id) (max_over_time(timestamp(k8s_pod_phase{k8s_namespace_name=\"f5g\", run_id=\"$run_id\"})[30d:1m])) * 1000 - 2400000))",
+     "refId": "run_from"
+    },
+    "definition": "query_result((min by (run_id) (min_over_time(timestamp(k8s_pod_phase{k8s_namespace_name=\"f5g\", run_id=\"$run_id\"})[30d:1m])) * 1000 - 30000) > (max by (run_id) (max_over_time(timestamp(k8s_pod_phase{k8s_namespace_name=\"f5g\", run_id=\"$run_id\"})[30d:1m])) * 1000 - 2400000) or (max by (run_id) (max_over_time(timestamp(k8s_pod_phase{k8s_namespace_name=\"f5g\", run_id=\"$run_id\"})[30d:1m])) * 1000 - 2400000))",
+    "regex": "/} ([0-9.]+) /"
+   },
+   {
+    "name": "run_to",
+    "type": "query",
+    "hide": 2,
+    "datasource": {
+     "type": "prometheus",
+     "uid": "prom"
+    },
+    "refresh": 1,
+    "query": {
+     "query": "query_result(max by (run_id) (max_over_time(timestamp(k8s_pod_phase{k8s_namespace_name=\"f5g\", run_id=\"$run_id\"})[30d:1m])) * 1000 + 30000)",
+     "refId": "run_to"
+    },
+    "definition": "query_result(max by (run_id) (max_over_time(timestamp(k8s_pod_phase{k8s_namespace_name=\"f5g\", run_id=\"$run_id\"})[30d:1m])) * 1000 + 30000)",
+    "regex": "/} ([0-9.]+) /"
+   }
+  ]
+ },
+ "links": [
+  {
+   "title": "Selected run: full time range",
+   "type": "link",
+   "icon": "dashboard",
+   "url": "/d/f5g-nfs?var-run_id=${run_id}&from=${run_from}&to=${run_to}",
+   "keepTime": false,
+   "includeVars": false,
+   "targetBlank": false
+  }
+ ],
+ "annotations": {
+  "list": [
+   {
+    "builtIn": 1,
+    "datasource": {
+     "type": "grafana",
+     "uid": "-- Grafana --"
+    },
+    "enable": true,
+    "hide": true,
+    "iconColor": "rgba(0, 211, 255, 1)",
+    "name": "Annotations & Alerts",
+    "type": "dashboard"
+   },
+   {
+    "name": "Phases (pre / during / post)",
+    "datasource": {
+     "type": "grafana",
+     "uid": "-- Grafana --"
+    },
+    "enable": true,
+    "iconColor": "rgba(255, 152, 48, 0.35)",
+    "target": {
+     "type": "tags",
+     "tags": [
+      "$run_id"
+     ],
+     "matchAny": false,
+     "limit": 100
+    }
+   },
+   {
+    "name": "Chaos Mesh inject / recover",
+    "datasource": {
+     "type": "loki",
+     "uid": "loki"
+    },
+    "enable": true,
+    "iconColor": "red",
+    "expr": "{run_id=\"$run_id\", service_name=\"k8s-events\"} |= \"chaos-mesh.org\" | json | object_reason=~\"Applied|Recovered\"",
+    "target": {
+     "refId": "Anno",
+     "expr": "{run_id=\"$run_id\", service_name=\"k8s-events\"} |= \"chaos-mesh.org\" | json | object_reason=~\"Applied|Recovered\""
+    },
+    "titleFormat": "{{object_reason}}",
+    "textFormat": "{{object_involvedObject_kind}} {{object_involvedObject_name}}",
+    "tagKeys": "object_reason"
+   }
+  ]
+ },
+ "panels": [
+  {
+   "type": "row",
+   "title": "Runs (click a run to open it with the right time range)",
+   "collapsed": false,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 0
+   },
+   "id": 1,
+   "panels": []
+  },
+  {
+   "type": "table",
+   "title": "Runs in the last 30 days",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prom"
+   },
+   "id": 2,
+   "timeFrom": "30d",
+   "gridPos": {
+    "h": 10,
+    "w": 24,
+    "x": 0,
+    "y": 1
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prom"
+     },
+     "expr": "max by (run_id) (max_over_time(timestamp(k8s_pod_phase{k8s_namespace_name=\"f5g\", run_id!~\".*[A-Z].*\"})[30d:1m])) * 1000",
+     "instant": true,
+     "format": "table"
+    },
+    {
+     "refId": "B",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prom"
+     },
+     "expr": "(min by (run_id) (min_over_time(timestamp(k8s_pod_phase{k8s_namespace_name=\"f5g\", run_id!~\".*[A-Z].*\"})[30d:1m])) * 1000 - 30000) > (max by (run_id) (max_over_time(timestamp(k8s_pod_phase{k8s_namespace_name=\"f5g\", run_id!~\".*[A-Z].*\"})[30d:1m])) * 1000 - 2400000) or (max by (run_id) (max_over_time(timestamp(k8s_pod_phase{k8s_namespace_name=\"f5g\", run_id!~\".*[A-Z].*\"})[30d:1m])) * 1000 - 2400000)",
+     "instant": true,
+     "format": "table"
+    },
+    {
+     "refId": "C",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prom"
+     },
+     "expr": "max by (run_id) (max_over_time(timestamp(k8s_pod_phase{k8s_namespace_name=\"f5g\", run_id!~\".*[A-Z].*\"})[30d:1m])) * 1000 + 30000",
+     "instant": true,
+     "format": "table"
+    }
+   ],
+   "transformations": [
+    {
+     "id": "merge",
+     "options": {}
+    },
+    {
+     "id": "sortBy",
+     "options": {
+      "sort": [
+       {
+        "field": "Value #A",
+        "desc": true
+       }
+      ]
+     }
+    },
+    {
+     "id": "organize",
+     "options": {
+      "excludeByName": {
+       "Time": true
+      },
+      "renameByName": {
+       "run_id": "run",
+       "Value #A": "last data",
+       "Value #B": "from",
+       "Value #C": "to"
+      }
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "last data"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "dateTimeAsLocal"
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "from|to"
+      },
+      "properties": [
+       {
+        "id": "custom.hidden",
+        "value": true
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "run"
+      },
+      "properties": [
+       {
+        "id": "links",
+        "value": [
+         {
+          "title": "open run",
+          "url": "/d/f5g-nfs?var-run_id=${__value.raw}&from=${__data.fields.from}&to=${__data.fields.to}"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "showHeader": true
+   }
+  },
+  {
+   "type": "row",
+   "title": "Resources (cAdvisor, per container)",
+   "collapsed": false,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 11
+   },
+   "id": 3,
+   "panels": []
+  },
+  {
+   "type": "timeseries",
+   "title": "CPU (cores)",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prom"
+   },
+   "id": 4,
+   "gridPos": {
+    "h": 8,
+    "w": 12,
+    "x": 0,
+    "y": 12
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prom"
+     },
+     "expr": "sum by (container) (rate(container_cpu_usage_seconds_total{namespace=\"f5g\",run_id=\"$run_id\",container=~\"$nf\",cpu=\"total\"}[30s]))",
+     "legendFormat": "{{container}}"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "custom": {
+      "lineWidth": 1,
+      "fillOpacity": 10,
+      "showPoints": "never",
+      "stacking": {
+       "mode": "none"
+      }
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "table",
+     "placement": "right",
+     "calcs": [
+      "max",
+      "lastNotNull"
+     ]
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "Memory working set",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prom"
+   },
+   "id": 5,
+   "gridPos": {
+    "h": 8,
+    "w": 12,
+    "x": 12,
+    "y": 12
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prom"
+     },
+     "expr": "sum by (container) (container_memory_working_set_bytes{namespace=\"f5g\",run_id=\"$run_id\",container=~\"$nf\"})",
+     "legendFormat": "{{container}}"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "bytes",
+     "custom": {
+      "lineWidth": 1,
+      "fillOpacity": 10,
+      "showPoints": "never",
+      "stacking": {
+       "mode": "none"
+      }
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "table",
+     "placement": "right",
+     "calcs": [
+      "max",
+      "lastNotNull"
+     ]
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "Container restarts",
+   "description": "From the k8s_cluster receiver. A step means the container restarted (or was killed).",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prom"
+   },
+   "id": 6,
+   "gridPos": {
+    "h": 8,
+    "w": 12,
+    "x": 0,
+    "y": 20
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prom"
+     },
+     "expr": "max by (k8s_container_name) (k8s_container_restarts{k8s_namespace_name=\"f5g\",run_id=\"$run_id\",k8s_container_name=~\"$nf\"})",
+     "legendFormat": "{{k8s_container_name}}"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "custom": {
+      "lineWidth": 1,
+      "fillOpacity": 10,
+      "showPoints": "never",
+      "stacking": {
+       "mode": "none"
+      }
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "table",
+     "placement": "right",
+     "calcs": [
+      "max",
+      "lastNotNull"
+     ]
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "Container ready (0/1)",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prom"
+   },
+   "id": 7,
+   "gridPos": {
+    "h": 8,
+    "w": 12,
+    "x": 12,
+    "y": 20
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prom"
+     },
+     "expr": "min by (k8s_container_name) (k8s_container_ready{k8s_namespace_name=\"f5g\",run_id=\"$run_id\",k8s_container_name=~\"$nf\"})",
+     "legendFormat": "{{k8s_container_name}}"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "custom": {
+      "lineWidth": 1,
+      "fillOpacity": 10,
+      "showPoints": "never",
+      "stacking": {
+       "mode": "none"
+      }
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "table",
+     "placement": "right",
+     "calcs": [
+      "max",
+      "lastNotNull"
+     ]
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "type": "row",
+   "title": "SBI (NF /metrics)",
+   "collapsed": false,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 28
+   },
+   "id": 8,
+   "panels": []
+  },
+  {
+   "type": "timeseries",
+   "title": "Inbound SBI requests/s",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prom"
+   },
+   "id": 9,
+   "gridPos": {
+    "h": 8,
+    "w": 12,
+    "x": 0,
+    "y": 29
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prom"
+     },
+     "expr": "sum by (nf) (rate(free5gc_sbi_inbound_request_total{run_id=\"$run_id\",nf=~\"$nf\"}[30s]))",
+     "legendFormat": "{{nf}}"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "reqps",
+     "custom": {
+      "lineWidth": 1,
+      "fillOpacity": 10,
+      "showPoints": "never",
+      "stacking": {
+       "mode": "none"
+      }
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "table",
+     "placement": "right",
+     "calcs": [
+      "max",
+      "lastNotNull"
+     ]
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "Inbound SBI non-2xx responses/s",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prom"
+   },
+   "id": 10,
+   "gridPos": {
+    "h": 8,
+    "w": 12,
+    "x": 12,
+    "y": 29
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prom"
+     },
+     "expr": "sum by (nf, status_code) (rate(free5gc_sbi_inbound_request_total{run_id=\"$run_id\",nf=~\"$nf\",status_code!~\"2.*\"}[30s]))",
+     "legendFormat": "{{nf}} {{status_code}}"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "reqps",
+     "custom": {
+      "lineWidth": 1,
+      "fillOpacity": 10,
+      "showPoints": "never",
+      "stacking": {
+       "mode": "none"
+      }
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "table",
+     "placement": "right",
+     "calcs": [
+      "max",
+      "lastNotNull"
+     ]
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "Inbound SBI latency p95",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prom"
+   },
+   "id": 11,
+   "gridPos": {
+    "h": 8,
+    "w": 12,
+    "x": 0,
+    "y": 37
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prom"
+     },
+     "expr": "histogram_quantile(0.95, sum by (le, nf) (rate(free5gc_sbi_inbound_request_duration_seconds_bucket{run_id=\"$run_id\",nf=~\"$nf\"}[30s])))",
+     "legendFormat": "{{nf}}"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "s",
+     "custom": {
+      "lineWidth": 1,
+      "fillOpacity": 10,
+      "showPoints": "never",
+      "stacking": {
+       "mode": "none"
+      }
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "table",
+     "placement": "right",
+     "calcs": [
+      "max",
+      "lastNotNull"
+     ]
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "Outbound SBI latency p95",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prom"
+   },
+   "id": 12,
+   "gridPos": {
+    "h": 8,
+    "w": 12,
+    "x": 12,
+    "y": 37
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prom"
+     },
+     "expr": "histogram_quantile(0.95, sum by (le, nf) (rate(free5gc_sbi_outbound_request_duration_seconds_bucket{run_id=\"$run_id\",nf=~\"$nf\"}[30s])))",
+     "legendFormat": "{{nf}}"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "s",
+     "custom": {
+      "lineWidth": 1,
+      "fillOpacity": 10,
+      "showPoints": "never",
+      "stacking": {
+       "mode": "none"
+      }
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "table",
+     "placement": "right",
+     "calcs": [
+      "max",
+      "lastNotNull"
+     ]
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "type": "row",
+   "title": "AMF: RAN side",
+   "collapsed": false,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 45
+   },
+   "id": 13,
+   "panels": []
+  },
+  {
+   "type": "timeseries",
+   "title": "NGAP messages received/s",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prom"
+   },
+   "id": 14,
+   "gridPos": {
+    "h": 8,
+    "w": 12,
+    "x": 0,
+    "y": 46
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prom"
+     },
+     "expr": "sum by (name) (rate(free5gc_ngap_msg_received_total{run_id=\"$run_id\"}[30s]))",
+     "legendFormat": "{{name}}"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "custom": {
+      "lineWidth": 1,
+      "fillOpacity": 10,
+      "showPoints": "never",
+      "stacking": {
+       "mode": "none"
+      }
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "table",
+     "placement": "right",
+     "calcs": [
+      "max",
+      "lastNotNull"
+     ]
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "UEs per GMM state",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prom"
+   },
+   "id": 15,
+   "gridPos": {
+    "h": 8,
+    "w": 12,
+    "x": 12,
+    "y": 46
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prom"
+     },
+     "expr": "sum by (gmm_state) (free5gc_amf_business_ue_gmm_state_count{run_id=\"$run_id\"})",
+     "legendFormat": "{{gmm_state}}"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "custom": {
+      "lineWidth": 1,
+      "fillOpacity": 60,
+      "showPoints": "never",
+      "stacking": {
+       "mode": "normal"
+      }
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "table",
+     "placement": "right",
+     "calcs": [
+      "max",
+      "lastNotNull"
+     ]
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "Active PDU sessions (AMF view)",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prom"
+   },
+   "id": 16,
+   "gridPos": {
+    "h": 8,
+    "w": 12,
+    "x": 0,
+    "y": 54
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prom"
+     },
+     "expr": "sum(free5gc_amf_business_active_pdu_session_current_count{run_id=\"$run_id\"})",
+     "legendFormat": "sessions"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "custom": {
+      "lineWidth": 1,
+      "fillOpacity": 10,
+      "showPoints": "never",
+      "stacking": {
+       "mode": "none"
+      }
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "table",
+     "placement": "right",
+     "calcs": [
+      "max",
+      "lastNotNull"
+     ]
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "NAS messages received/s",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prom"
+   },
+   "id": 17,
+   "gridPos": {
+    "h": 8,
+    "w": 12,
+    "x": 12,
+    "y": 54
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prom"
+     },
+     "expr": "sum by (name) (rate(free5gc_nas_msg_received_total{run_id=\"$run_id\"}[30s]))",
+     "legendFormat": "{{name}}"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "custom": {
+      "lineWidth": 1,
+      "fillOpacity": 10,
+      "showPoints": "never",
+      "stacking": {
+       "mode": "none"
+      }
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "table",
+     "placement": "right",
+     "calcs": [
+      "max",
+      "lastNotNull"
+     ]
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "type": "row",
+   "title": "Logs and events (Loki)",
+   "collapsed": false,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 62
+   },
+   "id": 18,
+   "panels": []
+  },
+  {
+   "type": "timeseries",
+   "title": "ERRO/WARN/FATA log lines per 10 s",
+   "description": "",
+   "datasource": {
+    "type": "loki",
+    "uid": "loki"
+   },
+   "id": 19,
+   "gridPos": {
+    "h": 8,
+    "w": 12,
+    "x": 0,
+    "y": 63
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki"
+     },
+     "expr": "sum by (service_name) (count_over_time({run_id=\"$run_id\", service_name=~\"$nf\"} |~ \"ERRO|WARN|FATA\" [10s]))",
+     "legendFormat": "{{service_name}}"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "custom": {
+      "lineWidth": 1,
+      "fillOpacity": 60,
+      "showPoints": "never",
+      "stacking": {
+       "mode": "normal"
+      }
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "table",
+     "placement": "right",
+     "calcs": [
+      "max",
+      "lastNotNull"
+     ]
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "Kubernetes events per 10 s",
+   "description": "",
+   "datasource": {
+    "type": "loki",
+    "uid": "loki"
+   },
+   "id": 20,
+   "gridPos": {
+    "h": 8,
+    "w": 12,
+    "x": 12,
+    "y": 63
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki"
+     },
+     "expr": "sum(count_over_time({run_id=\"$run_id\", service_name=\"k8s-events\"} [10s]))",
+     "legendFormat": "events"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "custom": {
+      "lineWidth": 1,
+      "fillOpacity": 10,
+      "showPoints": "never",
+      "stacking": {
+       "mode": "none"
+      }
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "table",
+     "placement": "right",
+     "calcs": [
+      "max",
+      "lastNotNull"
+     ]
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "type": "logs",
+   "title": "Error and warning lines",
+   "datasource": {
+    "type": "loki",
+    "uid": "loki"
+   },
+   "id": 21,
+   "gridPos": {
+    "h": 10,
+    "w": 12,
+    "x": 0,
+    "y": 71
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki"
+     },
+     "expr": "{run_id=\"$run_id\", service_name=~\"$nf\"} |~ \"ERRO|WARN|FATA\""
+    }
+   ],
+   "options": {
+    "showTime": true,
+    "wrapLogMessage": true,
+    "sortOrder": "Descending",
+    "enableLogDetails": true
+   }
+  },
+  {
+   "type": "logs",
+   "title": "Kubernetes events",
+   "datasource": {
+    "type": "loki",
+    "uid": "loki"
+   },
+   "id": 22,
+   "gridPos": {
+    "h": 10,
+    "w": 12,
+    "x": 12,
+    "y": 71
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki"
+     },
+     "expr": "{run_id=\"$run_id\", service_name=\"k8s-events\"} | json | line_format \"{{.object_reason}} {{.object_involvedObject_kind}}/{{.object_involvedObject_name}}: {{.object_message}}\""
+    }
+   ],
+   "options": {
+    "showTime": true,
+    "wrapLogMessage": true,
+    "sortOrder": "Descending",
+    "enableLogDetails": true
+   }
+  },
+  {
+   "type": "row",
+   "title": "Traces (Tempo)",
+   "collapsed": false,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 81
+   },
+   "id": 23,
+   "panels": []
+  },
+  {
+   "type": "table",
+   "title": "Traces with error spans (click a trace ID to open it)",
+   "datasource": {
+    "type": "tempo",
+    "uid": "tempo"
+   },
+   "id": 24,
+   "gridPos": {
+    "h": 10,
+    "w": 24,
+    "x": 0,
+    "y": 82
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "tempo",
+      "uid": "tempo"
+     },
+     "queryType": "traceql",
+     "limit": 50,
+     "tableType": "traces",
+     "query": "{ resource.run.id = \"$run_id\" && status = error }"
+    }
+   ]
+  }
+ ]
+}
